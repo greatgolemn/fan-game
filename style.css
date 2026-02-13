@@ -1,0 +1,1008 @@
+/* ========================================
+   🌀 Fan Game — CSS Styles
+   ======================================== */
+
+/* ---------- CSS Variables ---------- */
+:root {
+    --blade-color: #FF6B6B;
+    --body-color: #F8F9FA;
+    --bg-top: #87CEEB;
+    --bg-bottom: #E0F7FA;
+    --hub-color: #555;
+    --spin-duration: 0s;
+    /* 0 = stopped */
+    --blade-count: 4;
+}
+
+/* ---------- Reset & Base ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+    touch-action: manipulation;
+}
+
+body {
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+    position: relative;
+    min-height: 100dvh;
+}
+
+/* ---------- Floating Clouds ---------- */
+.clouds {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.cloud {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.4;
+    animation: floatCloud linear infinite;
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+.cloud-1 {
+    top: 5%;
+    font-size: 4rem;
+    animation-duration: 25s;
+    animation-delay: 0s;
+}
+
+.cloud-2 {
+    top: 15%;
+    font-size: 2.5rem;
+    animation-duration: 30s;
+    animation-delay: -8s;
+}
+
+.cloud-3 {
+    top: 8%;
+    font-size: 2rem;
+    animation-duration: 20s;
+    animation-delay: -14s;
+}
+
+
+
+@keyframes floatCloud {
+    0% {
+        transform: translateX(110vw);
+    }
+
+    100% {
+        transform: translateX(-20vw);
+    }
+}
+
+/* ---------- Header ---------- */
+.header {
+    position: relative;
+    z-index: 1;
+    padding: 10px 0 0;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2), 0 0 20px rgba(255, 255, 255, 0.3);
+    animation: titleBounce 3s ease-in-out infinite;
+    letter-spacing: 1px;
+}
+
+@keyframes titleBounce {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* ---------- Fan Display Area ---------- */
+.fan-area {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    padding: 5px 0;
+}
+
+/* ---------- Fan Container ---------- */
+.fan-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.5s ease;
+    contain: layout style;
+}
+
+/* Ceiling mount */
+.ceiling-mount {
+    display: none;
+    width: 60px;
+    height: 15px;
+    background: var(--body-color);
+    border-radius: 5px 5px 0 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-top: 3px solid rgba(0, 0, 0, 0.05);
+}
+
+.fan-container.type-ceiling .ceiling-mount {
+    display: block;
+}
+
+.fan-container.type-ceiling .fan-pole {
+    height: 30px !important;
+    width: 6px !important;
+}
+
+.fan-container.type-ceiling .fan-base {
+    display: none;
+}
+
+/* ---------- Fan Head ---------- */
+.fan-head {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Fan cage/guard circle */
+.fan-head::before {
+    content: '';
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    border: 4px solid var(--body-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), inset 0 0 10px rgba(0, 0, 0, 0.03);
+    z-index: 0;
+    opacity: 0.9;
+}
+
+/* Hide cage for ceiling fan */
+.fan-container.type-ceiling .fan-head::before {
+    display: none;
+}
+
+.fan-container.type-ceiling .fan-head {
+    width: 220px;
+    height: 220px;
+}
+
+/* Center Hub */
+.fan-hub {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #888, var(--hub-color));
+    z-index: 3;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Blades Container ---------- */
+.blades-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+/* Disable transitions during JS-driven deceleration */
+.blades-container.manual-control {
+    transition: none !important;
+    animation: none !important;
+}
+
+.blades-container.spinning {
+    animation: spin var(--spin-duration) linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+/* ---------- Individual Blade ---------- */
+.blade {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: 0% 0%;
+    z-index: 2;
+}
+
+/* Rounded blade shape */
+.blade-shape {
+    width: 30px;
+    height: 65px;
+    background: var(--blade-color);
+    border-radius: 50% 50% 30% 30%;
+    box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Blade shapes variants */
+.blade-shape.shape-pointed {
+    border-radius: 5px 50% 50% 5px;
+    clip-path: polygon(10% 0%, 100% 20%, 100% 80%, 10% 100%);
+}
+
+.blade-shape.shape-wide {
+    width: 38px;
+    border-radius: 8px;
+}
+
+.blade-shape.shape-rounded {
+    border-radius: 50% 50% 30% 30%;
+}
+
+/* Ceiling fan blades are longer and wider */
+.fan-container.type-ceiling .blade-shape {
+    width: 30px;
+    height: 85px;
+}
+
+/* Blade patterns */
+.blade-shape.pattern-striped::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(0deg,
+            transparent,
+            transparent 8px,
+            rgba(255, 255, 255, 0.3) 8px,
+            rgba(255, 255, 255, 0.3) 12px);
+}
+
+.blade-shape.pattern-rainbow {
+    background: linear-gradient(180deg,
+            #FF6B6B 0%,
+            #FFA94D 20%,
+            #FFD93D 40%,
+            #6BCB77 60%,
+            #4D96FF 80%,
+            #9B59B6 100%) !important;
+}
+
+/* ---------- Fan Body / Stand ---------- */
+.fan-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.fan-pole {
+    width: 8px;
+    height: 60px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.1), transparent 30%, rgba(255, 255, 255, 0.3) 70%, rgba(0, 0, 0, 0.1));
+    background-color: var(--body-color);
+    border-radius: 4px;
+}
+
+.fan-base {
+    width: 60px;
+    height: 18px;
+    background: var(--body-color);
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Type: Desk — shorter pole, wider base */
+.fan-container.type-desk .fan-pole {
+    height: 25px;
+    width: 10px;
+}
+
+.fan-container.type-desk .fan-base {
+    width: 70px;
+    height: 14px;
+}
+
+/* Type: Clip — clip shape */
+.fan-container.type-clip .fan-pole {
+    height: 20px;
+    width: 6px;
+}
+
+.fan-container.type-clip .fan-base {
+    width: 30px;
+    height: 50px;
+    border-radius: 5px;
+    background: var(--body-color);
+    position: relative;
+    clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 60%, 80% 100%, 50% 100%, 50% 60%, 0 60%);
+}
+
+/* ---------- Wind Lines ---------- */
+.wind-lines {
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wind-lines.active {
+    display: flex;
+}
+
+.wind-line {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 3px;
+    animation: windBlow 1.5s ease-in-out infinite;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+}
+
+.wind-line:nth-child(1) {
+    width: 30px;
+    animation-delay: 0s;
+}
+
+.wind-line:nth-child(2) {
+    width: 45px;
+    animation-delay: 0.2s;
+}
+
+.wind-line:nth-child(3) {
+    width: 25px;
+    animation-delay: 0.4s;
+}
+
+@keyframes windBlow {
+
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: translateX(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateX(15px);
+    }
+}
+
+/* ---------- Speed Display ---------- */
+.speed-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 6px 16px;
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.speed-icon {
+    font-size: 1.3rem;
+}
+
+.speed-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.speed-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+}
+
+.speed-dot.active {
+    background: #FFD93D;
+    border-color: #FFA94D;
+    box-shadow: 0 0 8px rgba(255, 217, 61, 0.6);
+    transform: scale(1.15);
+}
+
+/* ---------- Control Buttons ---------- */
+.controls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 16px;
+    padding: 10px 0;
+    flex-shrink: 0;
+}
+
+.btn {
+    width: 90px;
+    height: 90px;
+    border: none;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.12);
+    position: relative;
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+    border-radius: 24px 24px 0 0;
+    pointer-events: none;
+}
+
+.btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.btn-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.btn-on {
+    background: linear-gradient(135deg, #4ECB71, #2ECC71);
+    color: #fff;
+}
+
+.btn-off {
+    background: linear-gradient(135deg, #FF6B6B, #E74C3C);
+    color: #fff;
+}
+
+.btn-speed {
+    background: linear-gradient(135deg, #74B9FF, #3498DB);
+    color: #fff;
+}
+
+/* Pulse animation for active button */
+.btn-on.active-state {
+    animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.15), 0 0 0 0 rgba(46, 204, 113, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.15), 0 0 0 12px rgba(46, 204, 113, 0);
+    }
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px 12px;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 400px;
+    justify-content: center;
+}
+
+.toolbar-btn {
+    flex: 1;
+    max-width: 80px;
+    padding: 8px 0;
+    border: none;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.toolbar-btn:active {
+    transform: scale(0.93);
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.toolbar-icon {
+    font-size: 1.5rem;
+}
+
+.toolbar-label {
+    font-size: 0.65rem;
+    color: #555;
+}
+
+/* ---------- Panels ---------- */
+.panel-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.panel-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    z-index: 100;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 70vh;
+    overflow-y: auto;
+    box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.15);
+}
+
+.panel.open {
+    transform: translateY(0);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 8px;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    z-index: 1;
+}
+
+.panel-back {
+    border: none;
+    background: #f0f0f0;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    color: #555;
+}
+
+.panel-back:active {
+    background: #ddd;
+}
+
+.panel-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #333;
+}
+
+.panel-body {
+    padding: 8px 20px 24px;
+}
+
+.section-label {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #666;
+    margin: 14px 0 10px;
+}
+
+/* ---------- Color Grid ---------- */
+.color-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.color-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    position: relative;
+}
+
+.color-btn:active {
+    transform: scale(0.9);
+}
+
+.color-btn.active {
+    border-color: #333;
+    transform: scale(1.12);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.color-btn.active::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.2rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Type Grid ---------- */
+.type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.type-btn {
+    padding: 16px 12px 12px;
+    border: 3px solid #eee;
+    border-radius: 16px;
+    background: #fafafa;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+}
+
+.type-btn:active {
+    transform: scale(0.95);
+}
+
+.type-btn.active {
+    border-color: #4D96FF;
+    background: #EBF5FF;
+    box-shadow: 0 4px 15px rgba(77, 150, 255, 0.2);
+}
+
+.type-preview {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.type-svg {
+    width: 60px;
+    height: 60px;
+    color: #555;
+}
+
+.type-btn.active .type-svg {
+    color: #4D96FF;
+}
+
+.type-label {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.type-btn.active .type-label {
+    color: #4D96FF;
+}
+
+/* ---------- Blade Count ---------- */
+.blade-count-grid {
+    display: flex;
+    gap: 10px;
+}
+
+.blade-count-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    border: 3px solid #eee;
+    background: #fafafa;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.blade-count-btn:active {
+    transform: scale(0.9);
+}
+
+.blade-count-btn.active {
+    border-color: #4D96FF;
+    background: #EBF5FF;
+    color: #4D96FF;
+    box-shadow: 0 3px 12px rgba(77, 150, 255, 0.2);
+}
+
+/* ---------- Blade Shape ---------- */
+.blade-shape-grid {
+    display: flex;
+    gap: 10px;
+}
+
+.blade-shape-btn {
+    flex: 1;
+    padding: 10px 8px 8px;
+    border: 3px solid #eee;
+    border-radius: 14px;
+    background: #fafafa;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: #555;
+}
+
+.blade-shape-btn svg {
+    width: 40px;
+    height: 40px;
+    color: #888;
+}
+
+.blade-shape-btn:active {
+    transform: scale(0.93);
+}
+
+.blade-shape-btn.active {
+    border-color: #4D96FF;
+    background: #EBF5FF;
+    color: #4D96FF;
+}
+
+.blade-shape-btn.active svg {
+    color: #4D96FF;
+}
+
+/* ---------- Blade Pattern ---------- */
+.blade-pattern-grid {
+    display: flex;
+    gap: 10px;
+}
+
+.blade-pattern-btn {
+    flex: 1;
+    padding: 10px 8px 8px;
+    border: 3px solid #eee;
+    border-radius: 14px;
+    background: #fafafa;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: #555;
+}
+
+.blade-pattern-btn:active {
+    transform: scale(0.93);
+}
+
+.blade-pattern-btn.active {
+    border-color: #4D96FF;
+    background: #EBF5FF;
+    color: #4D96FF;
+}
+
+.pattern-preview {
+    width: 40px;
+    height: 50px;
+    border-radius: 50% 50% 20% 20%;
+}
+
+.pattern-preview.solid {
+    background: var(--blade-color);
+}
+
+.pattern-preview.striped {
+    background: repeating-linear-gradient(0deg,
+            var(--blade-color),
+            var(--blade-color) 8px,
+            rgba(255, 255, 255, 0.5) 8px,
+            rgba(255, 255, 255, 0.5) 12px);
+}
+
+.pattern-preview.rainbow {
+    background: linear-gradient(180deg,
+            #FF6B6B, #FFA94D, #FFD93D, #6BCB77, #4D96FF, #9B59B6);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-height: 650px) {
+    .header {
+        padding: 5px 0 0;
+    }
+
+    .title {
+        font-size: 1.2rem;
+    }
+
+    .fan-head {
+        width: 140px;
+        height: 140px;
+    }
+
+    .fan-head::before {
+        width: 130px;
+        height: 130px;
+    }
+
+    .btn {
+        width: 75px;
+        height: 75px;
+        border-radius: 20px;
+    }
+
+    .btn-icon {
+        font-size: 1.5rem;
+    }
+
+    .fan-pole {
+        height: 40px;
+    }
+
+    .speed-display {
+        margin-top: 4px;
+        padding: 4px 12px;
+    }
+}
+
+@media (min-width: 600px) {
+    .fan-head {
+        width: 240px;
+        height: 240px;
+    }
+
+    .fan-head::before {
+        width: 230px;
+        height: 230px;
+    }
+
+    .btn {
+        width: 110px;
+        height: 110px;
+        border-radius: 28px;
+    }
+
+    .btn-icon {
+        font-size: 2.2rem;
+    }
+
+    .btn-label {
+        font-size: 1rem;
+    }
+
+    .controls {
+        gap: 24px;
+    }
+
+    .fan-pole {
+        height: 80px;
+    }
+
+    .fan-container.type-ceiling .fan-head {
+        width: 280px;
+        height: 280px;
+    }
+}
+
+/* ---------- Button press particle effect ---------- */
+.btn-particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particleBurst 0.6s ease-out forwards;
+    z-index: 200;
+    will-change: transform, opacity;
+}
+
+@keyframes particleBurst {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.3);
+    }
+}
